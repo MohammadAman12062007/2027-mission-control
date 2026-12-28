@@ -1,0 +1,1288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b10">
+<title>2027 Mission Control</title>
+
+<style>
+:root {
+  --bg:#090b10;
+  --panel:#10131b;
+  --border:rgba(255,255,255,.085);
+  --muted:#858c9e;
+  --text:#f3f4f8;
+  --accent:#a78bfa;
+  --green:#6ee7b7;
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(111,79,190,.13),transparent 38%),
+    radial-gradient(ellipse at 90% 45%,rgba(37,99,235,.06),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.3px;
+}
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+
+.app{
+  max-width:1240px;
+  padding:42px 28px 60px;
+  margin:auto;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:48px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#a78bfa,#6366f1);
+  box-shadow:0 0 25px rgba(139,92,246,.25);
+}
+
+.logo svg{width:21px}
+.brand-name{font-size:15px;font-weight:750}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+.top-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:nowrap;
+}
+
+.btn{
+  padding:10px 13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+  color:var(--text);
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+  transition:.2s;
+}
+
+.btn:hover{
+  background:rgba(255,255,255,.09);
+  border-color:rgba(255,255,255,.2);
+  transform:translateY(-1px);
+}
+
+.btn.primary{
+  background:#a78bfa;
+  color:#100b20;
+  border-color:transparent;
+}
+
+.btn.primary:hover{background:#c4b5fd}
+
+.hero{margin-bottom:36px}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#a78bfa;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  background:var(--green);
+  border-radius:50%;
+  box-shadow:0 0 12px var(--green);
+}
+
+h1{
+  font-size:clamp(38px,6vw,66px);
+  line-height:1;
+  letter-spacing:-3.5px;
+  margin:0;
+  font-weight:780;
+}
+
+h1 span{
+  background:linear-gradient(100deg,#c4b5fd,#818cf8,#67e8f9);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.subtitle{
+  color:var(--muted);
+  font-size:14px;
+  margin-top:16px;
+  line-height:1.6;
+}
+
+.progress-panel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:19px 22px;
+  margin-bottom:31px;
+}
+
+.progress-info{flex:1}
+
+.progress-heading{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:12px;
+  font-size:12px;
+  font-weight:650;
+}
+
+.progress-heading span:last-child{color:var(--muted)}
+
+.progress-track{
+  height:5px;
+  background:#262a36;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#8b5cf6 0%,#a78bfa 45%,#67e8f9 100%);
+  border-radius:inherit;
+  transition:width .65s cubic-bezier(.22,1,.36,1);
+  box-shadow:
+    0 0 8px rgba(167,139,250,.45),
+    0 0 18px rgba(103,232,249,.18);
+  position:relative;
+}
+
+.progress-fill::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  opacity:.45;
+  border-radius:inherit;
+}
+
+.progress-number{
+  font-size:27px;
+  font-weight:750;
+  letter-spacing:-1.5px;
+}
+
+.progress-number small{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+}
+
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:19px;
+}
+
+.filters{display:flex;flex-wrap:wrap;gap:7px}
+
+.filter{
+  padding:8px 13px;
+  color:#999fb0;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:650;
+  transition:.2s;
+}
+
+.filter:hover{color:white;background:rgba(255,255,255,.05)}
+
+.filter.active{
+  color:#d8cbff;
+  background:rgba(167,139,250,.13);
+  border-color:rgba(167,139,250,.25);
+}
+
+.board-label{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1.5px;
+  font-weight:750;
+  text-transform:uppercase;
+  margin:25px 0 14px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;
+}
+
+.goal-card{
+  position:relative;
+  min-height:220px;
+  padding:19px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.014));
+  overflow:hidden;
+  cursor:grab;
+  transition:transform .22s,border-color .22s,background .22s;
+  animation:appear .35s ease both;
+}
+
+.goal-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(167,139,250,.38);
+  background:linear-gradient(145deg,rgba(167,139,250,.09),rgba(255,255,255,.02));
+}
+
+.goal-card:active{cursor:grabbing}
+
+.goal-card.dragging{opacity:.35;transform:scale(.97)}
+
+.goal-card.drag-over{
+  border:1px dashed #a78bfa;
+  background:rgba(167,139,250,.1);
+}
+
+@keyframes appear{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* CARD HEADER AND DRAG HANDLE */
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.card-icon{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  background:var(--icon-bg,rgba(167,139,250,.12));
+  border-radius:12px;
+  color:var(--icon-color,#c4b5fd);
+}
+
+.card-icon svg{width:21px;height:21px}
+
+.card-meta{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.drag-handle{
+  display:grid;
+  grid-template-columns:repeat(3,3px);
+  grid-template-rows:repeat(2,3px);
+  gap:3px;
+  padding:7px;
+  margin-right:3px;
+  border-radius:7px;
+  opacity:.35;
+  transition:opacity .2s,background .2s;
+  cursor:grab;
+}
+
+.drag-handle span{
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:#aeb4c3;
+  transition:background .2s;
+}
+
+.goal-card:hover .drag-handle{
+  opacity:1;
+  background:rgba(167,139,250,.12);
+}
+
+.goal-card:hover .drag-handle span{background:#c4b5fd}
+
+.quarter{
+  padding:5px 8px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  font-size:9px;
+  color:#aeb4c3;
+  letter-spacing:.7px;
+  font-weight:750;
+}
+
+.card-bottom{margin-top:29px}
+
+.category{
+  color:var(--icon-color,#b8a5ff);
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  margin-bottom:9px;
+}
+
+.card-title{
+  font-size:17px;
+  line-height:1.3;
+  font-weight:720;
+  letter-spacing:-.5px;
+  margin:0 0 8px;
+}
+
+.card-description{
+  font-size:11px;
+  line-height:1.55;
+  color:var(--muted);
+}
+
+.completed-tag{
+  position:absolute;
+  bottom:16px;
+  right:16px;
+  color:var(--green);
+  font-size:10px;
+  font-weight:750;
+  display:none;
+}
+
+.goal-card.completed .completed-tag{display:block}
+.goal-card.completed{border-color:rgba(110,231,183,.22)}
+.goal-card.completed .card-title{color:#a4b7ae}
+
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:50px;
+  color:var(--muted);
+  border:1px dashed var(--border);
+  border-radius:var(--radius);
+  font-size:13px;
+}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  margin-top:30px;
+  padding-top:18px;
+  border-top:1px solid var(--border);
+  color:#62697b;
+  font-size:10px;
+}
+
+/* MODALS */
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(12px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal-overlay.open{display:flex}
+
+.modal{
+  width:100%;
+  max-width:530px;
+  max-height:90vh;
+  overflow-y:auto;
+  background:#11141e;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;
+  padding:27px;
+  box-shadow:0 25px 100px rgba(0,0,0,.55);
+  animation:modalIn .22s ease;
+}
+
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(12px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+}
+
+.modal-category{
+  color:#b9a4ff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.close{
+  width:32px;
+  height:32px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:rgba(255,255,255,.04);
+  color:white;
+  font-size:19px;
+}
+
+.modal h2{
+  font-size:27px;
+  line-height:1.2;
+  letter-spacing:-1px;
+  margin:0 0 13px;
+}
+
+.modal-phrase{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+  margin-bottom:25px;
+}
+
+.detail-section{margin-top:23px}
+
+.detail-section h3{
+  font-size:10px;
+  color:#a78bfa;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  margin:0 0 11px;
+}
+
+.detail-section p{
+  color:#b1b7c6;
+  font-size:12px;
+  line-height:1.75;
+  margin:0;
+}
+
+.steps{display:flex;flex-direction:column;gap:10px}
+
+.step{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  color:#c1c6d3;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.step-num{
+  width:23px;
+  height:23px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  background:rgba(167,139,250,.13);
+  color:#c4b5fd;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:750;
+}
+
+.complete-btn{
+  width:100%;
+  margin-top:28px;
+  padding:13px;
+  border:1px solid rgba(110,231,183,.25);
+  border-radius:11px;
+  background:rgba(110,231,183,.1);
+  color:var(--green);
+  font-size:12px;
+  font-weight:750;
+}
+
+.complete-btn.done{
+  background:rgba(255,255,255,.06);
+  color:#c1c6d3;
+  border-color:var(--border);
+}
+
+/* ADD GOAL FORM */
+
+.form-group{margin-bottom:17px}
+
+.form-group label{
+  display:block;
+  font-size:11px;
+  font-weight:650;
+  color:#c1c6d3;
+  margin-bottom:8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  background:#0b0e15;
+  color:white;
+  border-radius:9px;
+  outline:none;
+  font-size:12px;
+}
+
+.form-group textarea{
+  min-height:75px;
+  resize:vertical;
+  line-height:1.5;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus{border-color:#a78bfa}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:20px;
+}
+
+/* WALLPAPER MODE */
+
+body.wallpaper .app{
+  max-width:1450px;
+  padding-top:7vh;
+}
+
+body.wallpaper .topbar,
+body.wallpaper .toolbar,
+body.wallpaper .footer,
+body.wallpaper .subtitle,
+body.wallpaper .board-label,
+body.wallpaper .progress-panel,
+body.wallpaper .eyebrow{display:none}
+
+body.wallpaper .hero{
+  margin-bottom:45px;
+  text-align:center;
+}
+
+body.wallpaper h1{font-size:clamp(48px,7vw,85px)}
+body.wallpaper .grid{gap:17px}
+body.wallpaper .goal-card{min-height:245px;cursor:default}
+body.wallpaper .goal-card:hover{transform:none}
+body.wallpaper .card-title{font-size:20px}
+body.wallpaper .card-description{font-size:12px}
+body.wallpaper .completed-tag{display:none}
+body.wallpaper .drag-handle{display:none}
+
+.wallpaper-exit{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:30;
+  display:none;
+}
+
+body.wallpaper .wallpaper-exit{display:block}
+
+@media(max-width:950px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:580px){
+  .app{padding:23px 15px 40px}
+
+  .topbar{
+    align-items:center;
+    gap:8px;
+    margin-bottom:42px;
+  }
+
+  .brand{gap:8px}
+  .brand-name{font-size:12px}
+  .brand-sub{font-size:9px}
+
+  .logo{width:34px;height:34px}
+
+  .top-actions{gap:5px}
+
+  .top-actions .btn{
+    padding:8px 9px;
+    font-size:10px;
+  }
+
+  .grid{grid-template-columns:1fr 1fr;gap:9px}
+  .goal-card{min-height:205px;padding:13px}
+  .card-icon{width:34px;height:34px}
+  .card-title{font-size:14px}
+  .card-description{font-size:10px}
+  .card-bottom{margin-top:22px}
+
+  .progress-panel{padding:15px}
+  .progress-number{font-size:22px}
+
+  .toolbar{align-items:flex-start}
+  .filters{gap:3px}
+  .filter{padding:7px 9px;font-size:10px}
+
+  .footer{flex-direction:column}
+  .modal{padding:21px}
+  .modal h2{font-size:23px}
+
+  body.wallpaper .grid{grid-template-columns:1fr 1fr}
+  body.wallpaper .goal-card{min-height:225px}
+}
+
+@media(max-width:360px){
+  .grid{grid-template-columns:1fr}
+  .brand-sub{display:none}
+  .top-actions .btn{padding:7px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M12 2L14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">2027 MISSION CONTROL</div>
+      <div class="brand-sub">PERSONAL OPERATING SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn" id="wallpaperBtn">◫ Wallpaper Mode</button>
+    <button class="btn" id="resetBtn">↺ Reset Layout</button>
+    <button class="btn primary" id="addBtn">+ Add Goal</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow"><span class="live-dot"></span> YOUR YEAR. YOUR RULES.</div>
+  <h1>2027 Mission<br><span>Control.</span></h1>
+  <p class="subtitle">
+    A visual operating system for the person you're becoming.<br>
+    Less planning. More execution.
+  </p>
+</section>
+
+<section class="progress-panel">
+  <div class="progress-info">
+    <div class="progress-heading">
+      <span>MISSION PROGRESS</span>
+      <span id="progressText">0 / 8 completed</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+  <div class="progress-number" id="progressPercent">0<small>%</small></div>
+</section>
+
+<section class="toolbar">
+  <div class="filters" id="filters">
+    <button class="filter active" data-filter="All">All</button>
+    <button class="filter" data-filter="AI/ML">AI/ML</button>
+    <button class="filter" data-filter="Projects">Projects</button>
+    <button class="filter" data-filter="Career">Career</button>
+    <button class="filter" data-filter="Health">Health</button>
+    <button class="filter" data-filter="Life">Life</button>
+  </div>
+</section>
+
+<div class="board-label">
+  <span>THE 2027 BLUEPRINT</span>
+  <span id="goalCount">08 MISSIONS</span>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer class="footer">
+  <span>© 2027 MISSION CONTROL · YOUR YEAR. YOUR RULES.</span>
+  <span>YOUR FUTURE IS BUILT DAILY.</span>
+</footer>
+
+</div>
+
+<button class="btn wallpaper-exit" id="exitWallpaper">✕ Exit Wallpaper Mode</button>
+
+<!-- GOAL DETAIL MODAL -->
+<div class="modal-overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-category" id="detailCategory"></div>
+      <button class="close" data-close="detailOverlay">×</button>
+    </div>
+
+    <h2 id="detailTitle"></h2>
+    <p class="modal-phrase" id="detailPhrase"></p>
+
+    <div class="detail-section">
+      <h3>✦ 2027 Milestone</h3>
+      <p id="detailMilestone"></p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Why this matters</h3>
+      <p id="detailWhy"></p>
+    </div>
+
+    <div class="detail-section">
+      <h3>Execution plan</h3>
+      <div class="steps" id="detailSteps"></div>
+    </div>
+
+    <button class="complete-btn" id="completeBtn">✓ Mark as Complete</button>
+  </div>
+</div>
+
+<!-- ADD GOAL MODAL -->
+<div class="modal-overlay" id="addOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-category">NEW MISSION</div>
+      <button class="close" data-close="addOverlay">×</button>
+    </div>
+
+    <h2>Create your next goal.</h2>
+    <p class="modal-phrase">Every big achievement starts with a clear intention.</p>
+
+    <form id="goalForm">
+      <div class="form-group">
+        <label for="newTitle">Goal title</label>
+        <input id="newTitle" required maxlength="65" placeholder="e.g. Launch my startup">
+      </div>
+
+      <div class="form-group">
+        <label for="newPhrase">Short description</label>
+        <textarea id="newPhrase" required maxlength="180" placeholder="What does success look like?"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="newCategory">Category</label>
+          <select id="newCategory">
+            <option>AI/ML</option>
+            <option>Projects</option>
+            <option>Career</option>
+            <option>Health</option>
+            <option>Life</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="newQuarter">Quarter</label>
+          <select id="newQuarter">
+            <option>Q1</option>
+            <option>Q2</option>
+            <option>Q3</option>
+            <option>Q4</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="newMilestone">Exact 2027 milestone</label>
+        <textarea id="newMilestone" placeholder="What exactly will you achieve?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="newWhy">Why it matters</label>
+        <textarea id="newWhy" placeholder="Why is this important to you?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Three actionable steps (one per line)</label>
+        <textarea id="newSteps" placeholder="Research and plan&#10;Build consistently&#10;Launch and review"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn" data-close="addOverlay">Cancel</button>
+        <button type="submit" class="btn primary">Create Mission ↗</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY="missionControl2027";
+
+const icons={
+  "AI/ML":`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"/></svg>`,
+  "Projects":`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 8-5 4 5 4m8-8 5 4-5 4m-3-11-2 22"/></svg>`,
+  "Career":`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/></svg>`,
+  "Health":`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 8.5c0 5.5-8.8 12-8.8 12S3.2 14 3.2 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.8 2.5Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg>`,
+  "Life":`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11 12 3l9 8v9H3z"/><path d="M9 20v-6h6v6M3 11h18"/></svg>`
+};
+
+const palettes={
+  "AI/ML":["rgba(139,92,246,.15)","#c4b5fd"],
+  "Projects":["rgba(56,189,248,.12)","#7dd3fc"],
+  "Career":["rgba(251,191,36,.12)","#fcd34d"],
+  "Health":["rgba(52,211,153,.12)","#6ee7b7"],
+  "Life":["rgba(251,113,133,.12)","#fda4af"]
+};
+
+const defaults=[
+{
+id:"g1",title:"Ship Earnings Call Stress Detector",
+phrase:"Build an AI-powered tool that detects stress in earnings calls.",
+category:"AI/ML",quarter:"Q1",
+milestone:"Develop and deploy a working stress-detection application using Python, Whisper, librosa and FinBERT, with a live Streamlit demo and polished GitHub repository.",
+why:"Combine machine learning, NLP and audio processing into one practical portfolio project. Prove that you can turn technical knowledge into something people can actually use.",
+steps:["Learn and integrate Whisper transcription and librosa audio features.","Build the FinBERT analysis pipeline and connect the components.","Deploy a polished Streamlit application and publish everything on GitHub."]
+},
+{
+id:"g2",title:"Open-Source & GitHub Momentum",
+phrase:"Build a GitHub profile that speaks louder than a resume.",
+category:"Projects",quarter:"Q2",
+milestone:"Ship at least 3 polished full-stack or AI applications, each with a documented repository, live demo and clear project explanation.",
+why:"A strong public portfolio demonstrates engineering ability, consistency and initiative beyond classroom assignments.",
+steps:["Choose three practical problems worth solving.","Build, test and document each application.","Deploy live demos and maintain clean GitHub repositories."]
+},
+{
+id:"g3",title:"Crush AI/ML Coursework",
+phrase:"Master the foundations. Build beyond the syllabus.",
+category:"Career",quarter:"Q2",
+milestone:"Develop strong fundamentals in machine learning, algorithms, data structures, mathematics and computer systems while maintaining consistent B.Tech academic performance.",
+why:"Strong fundamentals make advanced AI research, engineering interviews and real-world projects significantly easier.",
+steps:["Follow a consistent weekly study and revision schedule.","Implement core ML algorithms and data structures yourself.","Solve practice problems and revise weak topics before examinations."]
+},
+{
+id:"g4",title:"Hackathon & IndiaSkills Run",
+phrase:"Build under pressure. Compete beyond the classroom.",
+category:"Career",quarter:"Q3",
+milestone:"Participate in multiple college or national-level hackathons and IndiaSkills opportunities, complete working solutions and aim for a competitive placement.",
+why:"Competition develops teamwork, technical communication, problem-solving and the ability to execute ideas under pressure.",
+steps:["Track hackathons, eligibility and IndiaSkills registration dates.","Build a reliable team and prepare reusable project foundations.","Participate, present confidently and document every achievement."]
+},
+{
+id:"g5",title:"Scale Freelance & AI Eval Track",
+phrase:"Turn skills into consistent independent income.",
+category:"Career",quarter:"Q1",
+milestone:"Establish a consistent monthly income through legitimate remote AI evaluation, content writing, translation or freelance technical work.",
+why:"Financial independence creates opportunities, builds professional experience and funds future goals.",
+steps:["Build strong profiles and a portfolio on legitimate platforms.","Apply consistently to relevant AI evaluation and freelance projects.","Track earnings, improve work quality and develop repeat clients."]
+},
+{
+id:"g6",title:"Daily Protein & Strength Consistency",
+phrase:"Stronger body. Better discipline. Every single week.",
+category:"Health",quarter:"Q1",
+milestone:"Average 120g of protein daily, follow a sustainable gym routine and progressively improve strength, body composition and recovery.",
+why:"Physical fitness improves energy, confidence, health and the discipline needed to perform in other areas of life.",
+steps:["Plan affordable protein-rich meals and track daily intake.","Follow a structured progressive strength-training routine.","Track workouts, sleep, recovery and body composition monthly."]
+},
+{
+id:"g7",title:"Live Interactive Side Projects",
+phrase:"Stop collecting templates. Start shipping real products.",
+category:"Projects",quarter:"Q3",
+milestone:"Transform interesting ideas, templates and web applications into functional, deployed tools that people can interact with.",
+why:"Shipping real software builds practical engineering ability and turns experimentation into tangible achievements.",
+steps:["Identify useful ideas and define a clear minimum viable product.","Build responsive interfaces with working functionality.","Deploy publicly, collect feedback and improve the experience."]
+},
+{
+id:"g8",title:"Travel & Core Memories",
+phrase:"Make room for experiences beyond screens and deadlines.",
+category:"Life",quarter:"Q4",
+milestone:"Experience meaningful weekend trips, car meets and celebrations with friends and family while making time for personal adventures.",
+why:"Success isn't just grades, money or projects. A memorable year also means relationships, exploration and experiences.",
+steps:["Set aside a dedicated travel and experience budget.","Plan achievable trips and attend interesting car meets.","Celebrate milestones and make time for friends and family."]
+}
+];
+
+let goals=[];
+let activeFilter="All";
+let activeGoal=null;
+let dragId=null;
+
+function loadGoals(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      if(Array.isArray(parsed)&&parsed.every(g=>
+        g&&typeof g.id==="string"&&
+        typeof g.title==="string"&&
+        typeof g.category==="string"&&
+        Array.isArray(g.steps)
+      ))return parsed;
+    }
+  }catch(e){
+    console.warn("Could not load saved goals:",e);
+  }
+  return structuredClone(defaults);
+}
+
+goals=loadGoals();
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(goals));
+  }catch(e){
+    alert("Unable to save. Your browser storage may be full or unavailable.");
+  }
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function updateProgress(){
+  const completed=goals.filter(g=>g.completed).length;
+  const total=goals.length;
+  const percent=total?Math.round(completed/total*100):0;
+
+  document.getElementById("progressText").textContent=
+    `${completed} / ${total} completed`;
+
+  document.getElementById("progressPercent").innerHTML=
+    `${percent}<small>%</small>`;
+
+  document.getElementById("progressFill").style.width=percent+"%";
+
+  document.getElementById("goalCount").textContent=
+    String(total).padStart(2,"0")+" MISSIONS";
+}
+
+function render(){
+  const grid=document.getElementById("grid");
+
+  const filtered=goals.filter(g=>
+    activeFilter==="All"||g.category===activeFilter
+  );
+
+  grid.innerHTML="";
+
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty">No missions in this category yet. Add a goal to get started.</div>';
+  }
+
+  filtered.forEach(g=>{
+    const palette=palettes[g.category]||palettes["AI/ML"];
+
+    const card=document.createElement("article");
+    card.className="goal-card"+(g.completed?" completed":"");
+    card.draggable=activeFilter==="All"&&!document.body.classList.contains("wallpaper");
+    card.dataset.id=g.id;
+
+    card.style.setProperty("--icon-bg",palette[0]);
+    card.style.setProperty("--icon-color",palette[1]);
+
+    card.innerHTML=`
+      <div class="card-top">
+        <div class="card-icon">${icons[g.category]||icons["AI/ML"]}</div>
+        <div class="card-meta">
+          <div class="drag-handle" aria-label="Drag to reorder">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <span class="quarter">${escapeHTML(g.quarter||"Q1")}</span>
+        </div>
+      </div>
+
+      <div class="card-bottom">
+        <div class="category">${escapeHTML(g.category)}</div>
+        <h2 class="card-title">${escapeHTML(g.title)}</h2>
+        <div class="card-description">${escapeHTML(g.phrase)}</div>
+      </div>
+
+      <div class="completed-tag">✓ COMPLETED</div>
+    `;
+
+    card.addEventListener("click",()=>openDetail(g.id));
+
+    card.addEventListener("dragstart",e=>{
+      if(!card.draggable){
+        e.preventDefault();
+        return;
+      }
+
+      dragId=g.id;
+      card.classList.add("dragging");
+      e.dataTransfer.effectAllowed="move";
+      e.dataTransfer.setData("text/plain",g.id);
+    });
+
+    card.addEventListener("dragend",()=>{
+      dragId=null;
+      card.classList.remove("dragging");
+      document.querySelectorAll(".drag-over").forEach(el=>
+        el.classList.remove("drag-over")
+      );
+    });
+
+    card.addEventListener("dragover",e=>{
+      if(!dragId||dragId===g.id)return;
+      e.preventDefault();
+      card.classList.add("drag-over");
+    });
+
+    card.addEventListener("dragleave",()=>{
+      card.classList.remove("drag-over");
+    });
+
+    card.addEventListener("drop",e=>{
+      e.preventDefault();
+      card.classList.remove("drag-over");
+
+      const sourceId=dragId||e.dataTransfer.getData("text/plain");
+      if(!sourceId||sourceId===g.id)return;
+
+      const from=goals.findIndex(x=>x.id===sourceId);
+      const to=goals.findIndex(x=>x.id===g.id);
+
+      if(from<0||to<0)return;
+
+      const [moved]=goals.splice(from,1);
+      goals.splice(to,0,moved);
+
+      save();
+      render();
+    });
+
+    grid.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function openDetail(id){
+  const g=goals.find(x=>x.id===id);
+  if(!g)return;
+
+  activeGoal=id;
+
+  document.getElementById("detailCategory").textContent=
+    `${g.category} · ${g.quarter}`;
+
+  document.getElementById("detailTitle").textContent=g.title;
+  document.getElementById("detailPhrase").textContent=g.phrase;
+
+  document.getElementById("detailMilestone").textContent=
+    g.milestone||"Define your milestone and make it happen.";
+
+  document.getElementById("detailWhy").textContent=
+    g.why||"This goal represents an important step towards your vision.";
+
+  const steps=document.getElementById("detailSteps");
+  steps.innerHTML="";
+
+  (g.steps||[]).slice(0,3).forEach((step,i)=>{
+    const div=document.createElement("div");
+    div.className="step";
+    div.innerHTML=`
+      <span class="step-num">${i+1}</span>
+      <span>${escapeHTML(step)}</span>
+    `;
+    steps.appendChild(div);
+  });
+
+  const button=document.getElementById("completeBtn");
+  button.textContent=g.completed?"↺ Mark as Incomplete":"✓ Mark as Complete";
+  button.classList.toggle("done",!!g.completed);
+
+  document.getElementById("detailOverlay").classList.add("open");
+}
+
+document.getElementById("completeBtn").addEventListener("click",()=>{
+  const g=goals.find(x=>x.id===activeGoal);
+  if(!g)return;
+
+  g.completed=!g.completed;
+  save();
+  render();
+  openDetail(g.id);
+});
+
+document.getElementById("filters").addEventListener("click",e=>{
+  const button=e.target.closest("[data-filter]");
+  if(!button)return;
+
+  activeFilter=button.dataset.filter;
+
+  document.querySelectorAll(".filter").forEach(b=>
+    b.classList.toggle("active",b===button)
+  );
+
+  render();
+});
+
+document.getElementById("addBtn").addEventListener("click",()=>{
+  document.getElementById("addOverlay").classList.add("open");
+});
+
+document.getElementById("goalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const title=document.getElementById("newTitle").value.trim();
+  const phrase=document.getElementById("newPhrase").value.trim();
+
+  if(!title||!phrase)return;
+
+  const steps=document.getElementById("newSteps").value
+    .split("\n")
+    .map(s=>s.trim())
+    .filter(Boolean)
+    .slice(0,3);
+
+  goals.push({
+    id:"custom-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    title,
+    phrase,
+    category:document.getElementById("newCategory").value,
+    quarter:document.getElementById("newQuarter").value,
+    milestone:document.getElementById("newMilestone").value.trim(),
+    why:document.getElementById("newWhy").value.trim(),
+    steps:steps.length?steps:[
+      "Define the first action.",
+      "Execute consistently.",
+      "Review and improve."
+    ]
+  });
+
+  save();
+
+  activeFilter="All";
+
+  document.querySelectorAll(".filter").forEach(b=>
+    b.classList.toggle("active",b.dataset.filter==="All")
+  );
+
+  render();
+
+  document.getElementById("goalForm").reset();
+  closeModal("addOverlay");
+});
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("open");
+}
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    closeModal(button.dataset.close);
+  });
+});
+
+document.querySelectorAll(".modal-overlay").forEach(overlay=>{
+  overlay.addEventListener("click",e=>{
+    if(e.target===overlay)closeModal(overlay.id);
+  });
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    document.querySelectorAll(".modal-overlay.open").forEach(m=>
+      closeModal(m.id)
+    );
+  }
+});
+
+function setWallpaper(enabled){
+  document.body.classList.toggle("wallpaper",enabled);
+
+  document.getElementById("wallpaperBtn").textContent=
+    enabled?"Exit Wallpaper":"◫ Wallpaper Mode";
+
+  render();
+}
+
+document.getElementById("wallpaperBtn").addEventListener("click",()=>{
+  setWallpaper(!document.body.classList.contains("wallpaper"));
+});
+
+document.getElementById("exitWallpaper").addEventListener("click",()=>{
+  setWallpaper(false);
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(!confirm("Reset the board to the original 8 missions? This will remove custom goals and completion progress."))return;
+
+  goals=structuredClone(defaults);
+  activeFilter="All";
+
+  try{
+    localStorage.removeItem(STORAGE_KEY);
+  }catch(e){
+    console.warn("Could not clear saved data:",e);
+  }
+
+  document.querySelectorAll(".filter").forEach(b=>
+    b.classList.toggle("active",b.dataset.filter==="All")
+  );
+
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
